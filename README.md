@@ -1,31 +1,44 @@
 # Physics-Informed Neural Networks with Passivity Constraints
 
-## Enhancing PINN-Based Inverse Modeling of the Nonlinear Pendulum Using Passivity Constraints and Ensemble UQ
+Enhancing inverse parameter identification in nonlinear dynamical systems using Physics-Informed Neural Networks (PINNs), thermodynamic passivity constraints, and bootstrap ensemble uncertainty quantification.
 
-**MA-515 Course Project | IIT Ropar**
+This repository presents a complete experimental pipeline for investigating stability, identifiability, and calibration behavior in PINN-based inverse modeling of the nonlinear pendulum.
 
-### Authors
-- Pranav Singh (2023MCB1308)
-- Prashant Singh (2023MCB1309)
-- Nishit Soni (2023MCB1304)
-- Jaskaran Singh (2023MCB1297)
-- Ishwar Sanjay (2023MCB1000)
-- Harshdeep (2023MCB1200)
+### Highlights
+
+- Inverse parameter recovery under sparse velocity observations (100 measurements)
+- Passivity constraints enforcing physically consistent energy dissipation
+- 25-model bootstrap ensembles for uncertainty quantification
+- 20,000 training epochs per model
+- Robustness grids and calibration analysis
+- Fully reproducible experimental pipeline
 
 ---
 
-## 📋 Project Overview
+## Research Questions Investigated
 
-This repository contains the complete implementation and analysis of **Physics-Informed Neural Networks (PINNs)** for inverse parameter identification in nonlinear pendulum dynamics, with novel **passivity constraints** for thermodynamic consistency and **bootstrap ensemble methods** for uncertainty quantification.
+- Does passivity regularization stabilize inverse parameter recovery?
+- Can bootstrap ensembles provide calibrated uncertainty estimates in PINNs?
+- How severe is damping parameter non-identifiability under sparse observations?
 
-### Key Features:
-- ✅ Full PINN implementation for inverse problems
-- ✅ Passivity constraints enforcing energy dissipation
-- ✅ 25-model bootstrap ensembles for UQ
-- ✅ Sparse velocity observations (100 measurements)
-- ✅ 20,000 training epochs per model
-- ✅ Comprehensive experimental pipeline
-- ✅ Publication-ready LaTeX report (~40 pages)
+---
+
+## 📊 Key Results
+
+### Parameter Estimation (Noisy Case, σ=0.01)
+
+| Method | g error | L error | c error | Trajectory RMSE | Energy Drift |
+|--------|---------|---------|---------|-----------------|--------------|
+| **Standard PINN** | 0.04% | 22.9% | **1032%** | 0.327 | 0.00199 |
+| **Passivity PINN** | 2.12% | **9.06%** | 696% | 0.327 | **0.00058** |
+| **Ensemble (25)** | **1.44%** | 13.3% | 768% | 0.329 | 0.00061 |
+
+### Key Findings
+
+- **Passivity improves conservative parameters** (g, L) by stabilizing estimates
+- **Damping estimation is catastrophically ill-posed** (700–2100% errors) — a fundamental identifiability challenge under sparse observations
+- **Ensemble UQ is severely miscalibrated** (8.7% coverage vs. 95% target)
+- **Bias dominates over variance** — systematic errors are the primary failure mode
 
 ---
 
@@ -64,26 +77,25 @@ pinn_passivity_paper/
 │   ├── run_all.sh                # Full pipeline orchestration
 │   └── generate_final_study.py  # Automated analysis report
 ├── tests/
-│   ├── test_data.py              # Data generation tests
-│   ├── test_losses.py            # Loss function tests
-│   ├── test_models.py            # PINN model tests
-│   └── test_metrics.py           # Metrics tests
+│   ├── test_data.py
+│   ├── test_losses.py
+│   ├── test_models.py
+│   └── test_metrics.py
 ├── outputs/                      # Generated results
-│   ├── baseline/                 # Baseline figures & metrics
-│   ├── inverse_single/           # Single PINN results
-│   ├── ensemble/                 # Ensemble UQ results
-│   ├── summaries/                # Aggregated results
-│   ├── FINAL_STUDY.md           # Comprehensive analysis
-│   └── *.csv, *.png, *.json     # All experimental data
-├── report/                       # LaTeX report
-│   ├── COMPLETE_REPORT.tex       # Full report source
-│   ├── figures/                  # Report figures
-│   └── *.md                      # Documentation
-├── requirements.txt              # Python dependencies
-├── pyproject.toml               # Poetry config (optional)
-├── Makefile                     # Build targets
-├── .gitignore                   # Git ignore rules
-└── README.md                    # This file
+│   ├── baseline/
+│   ├── inverse_single/
+│   ├── ensemble/
+│   ├── summaries/
+│   ├── FINAL_STUDY.md
+│   └── *.csv, *.png, *.json
+├── report/
+│   ├── COMPLETE_REPORT.tex       # Full LaTeX report (~40 pages)
+│   ├── figures/
+│   └── *.md
+├── requirements.txt
+├── pyproject.toml
+├── Makefile
+└── README.md
 ```
 
 ---
@@ -93,44 +105,31 @@ pinn_passivity_paper/
 ### 1. Install Dependencies
 
 ```bash
-# Create virtual environment
 python3 -m venv venv
-source venv/bin/activate  # On Windows: venv\Scripts\activate
-
-# Install requirements
+source venv/bin/activate  # Windows: venv\Scripts\activate
 pip install -r requirements.txt
 ```
 
-**Required packages:**
-- `torch` (PyTorch)
-- `numpy`, `scipy`, `matplotlib`, `pandas`
-- `tqdm`, `tensorboard`, `pyyaml`
-- `pytest`, `ruff`, `black`
+**Required packages:** `torch`, `numpy`, `scipy`, `matplotlib`, `pandas`, `tqdm`, `tensorboard`, `pyyaml`, `pytest`, `ruff`, `black`
 
 ### 2. Run the Full Pipeline
 
 ```bash
-# Run complete experimental pipeline
 bash scripts/run_all.sh --full
 
 # Or step-by-step:
-make setup        # Setup environment
-make test         # Run tests
-make run-baseline # Baseline experiments
-make run-inverse  # Single inverse PINNs
-make run-ensemble # Ensemble UQ experiments
+make setup
+make test
+make run-baseline
+make run-inverse
+make run-ensemble
 ```
 
 ### 3. View Results
 
 ```bash
-# TensorBoard logs
 tensorboard --logdir outputs/
-
-# Generated analysis
 cat outputs/FINAL_STUDY.md
-
-# Figures
 open outputs/analysis/*.png
 ```
 
@@ -138,11 +137,10 @@ open outputs/analysis/*.png
 
 ## 🧪 Experiments
 
-### Baseline Experiments
+### Baseline
 ```bash
 python -m src.experiments.exp_baseline
 ```
-Generates analytical vs. numerical comparisons, validates solvers.
 
 ### Single Inverse PINN
 ```bash
@@ -165,24 +163,6 @@ python -m src.experiments.exp_inverse_ens \
 ```bash
 python -m src.experiments.run_grid --full
 ```
-
----
-
-## 📊 Key Results
-
-### Parameter Estimation (Noisy Case, σ=0.01)
-
-| Method | g error | L error | c error | Trajectory RMSE | Energy Drift |
-|--------|---------|---------|---------|-----------------|--------------|
-| **Standard PINN** | 0.04% | 22.9% | **1032%** | 0.327 | 0.00199 |
-| **Passivity PINN** | 2.12% | **9.06%** | 696% | 0.327 | **0.00058** |
-| **Ensemble (25)** | **1.44%** | 13.3% | 768% | 0.329 | 0.00061 |
-
-### Key Findings:
-- ✅ **Passivity improves conservative parameters** (g, L) by stabilizing estimates
-- ❌ **Damping catastrophic** (700-2100% errors) - fundamentally ill-posed
-- ⚠️ **Ensemble UQ severely miscalibrated** (8.7% coverage vs. 95% target)
-- 📊 **Bias >> Variance** - systematic errors dominate
 
 ---
 
@@ -226,74 +206,10 @@ ensemble:
 
 ---
 
-## 📈 Visualization
-
-All plots are saved to `outputs/` with publication-quality formatting:
-
-### Generated Figures:
-- Trajectory comparisons (predicted vs. ground truth)
-- Parameter evolution during training
-- Energy dissipation plots
-- Ensemble uncertainty bands
-- Parameter distribution histograms
-- Coverage reliability diagrams
-- Grid robustness comparisons
-
----
-
-## 🧪 Testing
-
-```bash
-# Run all tests
-pytest
-
-# Specific test modules
-pytest tests/test_data.py -v
-pytest tests/test_losses.py -v
-pytest tests/test_models.py -v
-
-# With coverage
-pytest --cov=src tests/
-```
-
----
-
-## 📝 Report
-
-The `report/` folder contains the complete LaTeX source:
-
-```bash
-cd report/
-
-# Compile PDF
-pdflatex COMPLETE_REPORT.tex
-pdflatex COMPLETE_REPORT.tex
-
-# Or use Overleaf
-# Upload COMPLETE_REPORT.tex and figures/ folder
-```
-
-**Report Contents:**
-- 40+ pages of detailed analysis
-- 20+ experimental figures
-- 15+ result tables
-- 13 embedded references
-- Mathematical derivations
-- Comprehensive discussion
-
----
-
 ## 🎯 Reproducibility
 
-**Seed:** `1337` (fixed throughout)
+**Seed:** `1337` (fixed throughout). All experiments use fixed random seeds, deterministic algorithms, logged hyperparameters, and saved checkpoints.
 
-All experiments use:
-- Fixed random seeds
-- Deterministic algorithms where possible
-- Logged hyperparameters
-- Saved checkpoints and configs
-
-To reproduce exact results:
 ```bash
 export PYTHONHASHSEED=1337
 bash scripts/run_all.sh --full
@@ -301,39 +217,48 @@ bash scripts/run_all.sh --full
 
 ---
 
-## 🛠️ Development
-
-### Code Quality
+## 🧪 Testing
 
 ```bash
-# Format code
-black src/ tests/
-
-# Lint
-ruff check src/ tests/
-
-# Type check (optional)
-mypy src/
-```
-
-### Pre-commit Hooks
-
-```bash
-pre-commit install
-pre-commit run --all-files
+pytest                         # All tests
+pytest tests/test_losses.py -v # Specific module
+pytest --cov=src tests/        # With coverage
 ```
 
 ---
 
-## 📚 Citation
+## 📝 Report
 
-If you use this code or methodology, please cite:
+```bash
+cd report/
+pdflatex COMPLETE_REPORT.tex
+pdflatex COMPLETE_REPORT.tex
+```
+
+The report contains 40+ pages of analysis, 20+ figures, 15+ result tables, and full mathematical derivations. Compatible with Overleaf.
+
+---
+
+## 📚 References
+
+1. Raissi et al. (2019) — Physics-Informed Neural Networks, *Journal of Computational Physics*
+2. Karniadakis et al. (2021) — Physics-Informed Machine Learning, *Nature Reviews Physics*
+3. Wang et al. (2021) — Gradient Pathologies in PINNs, *SIAM Journal on Scientific Computing*
+4. Yang et al. (2021) — Bayesian PINNs, *Journal of Computational Physics*
+
+---
+
+## 📄 Academic Context
+
+This work was completed as part of **MA-515** at **IIT Ropar**.
+
+**Authors:** Pranav Singh · Prashant Singh · Nishit Soni · Jaskaran Singh · Ishwar Sanjay · Harshdeep
 
 ```bibtex
 @techreport{singh2024pinn,
-  title={Enhancing PINN-Based Inverse Modeling of the Nonlinear Pendulum 
+  title={Enhancing PINN-Based Inverse Modeling of the Nonlinear Pendulum
          Using Passivity Constraints and Ensemble UQ},
-  author={Singh, Pranav and Singh, Prashant and Soni, Nishit and 
+  author={Singh, Pranav and Singh, Prashant and Soni, Nishit and
           Singh, Jaskaran and Sanjay, Ishwar and Harshdeep},
   institution={Indian Institute of Technology Ropar},
   year={2024},
@@ -344,44 +269,4 @@ If you use this code or methodology, please cite:
 
 ---
 
-## 🔗 References
-
-1. **Raissi et al. (2019)** - Physics-Informed Neural Networks (JCP)
-2. **Karniadakis et al. (2021)** - Physics-Informed Machine Learning (Nature Reviews)
-3. **Wang et al. (2021)** - Gradient Pathologies in PINNs (SISC)
-4. **Yang et al. (2021)** - Bayesian PINNs (JCP)
-
----
-
-## 📄 License
-
-This project is part of academic coursework at IIT Ropar (MA-515).
-
----
-
-## 🤝 Contributing
-
-This is a course project, but issues and suggestions are welcome!
-
----
-
-## 📧 Contact
-
-For questions or collaboration:
-- **Institution:** Indian Institute of Technology Ropar
-- **Course:** MA-515
-- **Project Team:** See authors above
-
----
-
-## 🎓 Acknowledgments
-
-- **Course Instructor:** MA-515, IIT Ropar
-- **Physics-Informed ML Community**
-- **PyTorch Team**
-
----
-
-**⭐ Star this repo if you find it useful!**
-
-Last Updated: November 2025
+*Last Updated: November 2025*
